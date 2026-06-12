@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <title th:text="${room.title} + ' - RentManager'">Chi tiết phòng</title>
+
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        .page-wrapper { max-width: 1200px; margin: 30px auto 60px; padding: 0 20px; }
+
+        /* Breadcrumb & Tiêu đề */
+        .breadcrumb { font-size: 14px; color: var(--text-gray); margin-bottom: 20px; }
+        .breadcrumb a { color: var(--text-gray); transition: 0.2s; }
+        .breadcrumb a:hover { color: var(--primary-color); }
+
+        .tags { display: flex; gap: 10px; margin-bottom: 15px; }
+        .badge { padding: 5px 12px; border-radius: 20px; font-size: 13px; font-weight: 600; }
+        .badge-blue { background: #eef2ff; color: #4f46e5; }
+        .badge-green { background: #dcfce7; color: #16a34a; }
+
+        .room-title { font-size: 32px; font-weight: 800; color: #111; margin-bottom: 10px; }
+        .room-address { color: var(--text-gray); font-size: 15px; margin-bottom: 30px; display: flex; align-items: center; gap: 5px; }
+
+        /* Thư viện ảnh */
+        .gallery { display: flex; gap: 15px; margin-bottom: 40px; height: 400px; }
+        .img-main { flex: 2; border-radius: 16px; overflow: hidden; }
+        .img-sub { flex: 1; display: flex; flex-direction: column; gap: 15px; }
+        .gallery img { width: 100%; height: 100%; object-fit: cover; border-radius: 16px; cursor: pointer; transition: 0.3s; }
+        .gallery img:hover { filter: brightness(0.9); }
+
+        /* Bố cục 2 cột chính */
+        .content-layout { display: grid; grid-template-columns: 2fr 1fr; gap: 30px; }
+
+        /* Box trắng chung */
+        .info-card { background: white; border-radius: 16px; padding: 30px; box-shadow: 0 4px 20px rgba(0,0,0,0.03); margin-bottom: 30px; border: 1px solid #f1f1f1; }
+        .card-title { font-size: 20px; font-weight: 700; color: #111; margin-bottom: 20px; }
+
+        /* Tổng quan (Lưới 4 ô) */
+        .overview-grid { display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 15px; }
+        .overview-item { background: #f9fafb; padding: 15px; border-radius: 12px; }
+        .overview-item i { color: #9ca3af; margin-bottom: 10px; font-size: 18px; }
+        .overview-label { font-size: 13px; color: var(--text-gray); margin-bottom: 5px; }
+        .overview-value { font-size: 16px; font-weight: 700; color: #111; }
+
+        /* Mô tả */
+        .description-text { line-height: 1.8; color: #4b5563; font-size: 15px; }
+
+        /* Tiện ích */
+        .amenities-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 20px; }
+        .amenity-item { display: flex; align-items: center; gap: 10px; font-size: 15px; color: #374151; }
+        .amenity-item i { width: 30px; height: 30px; background: #eef2ff; color: var(--primary-color); display: flex; align-items: center; justify-content: center; border-radius: 8px; font-size: 14px; }
+
+        /* Sidebar Sticky (Cột phải) */
+        .sidebar-card { position: sticky; top: 100px; }
+        .price-label { font-size: 14px; color: var(--text-gray); margin-bottom: 5px; }
+        .price-value { font-size: 32px; font-weight: 800; color: var(--primary-color); }
+        .price-month { font-size: 16px; color: var(--text-gray); font-weight: 500; }
+
+        .fee-row { display: flex; justify-content: space-between; padding: 15px 0; border-bottom: 1px dashed #eee; font-size: 15px; }
+        .fee-row:last-of-type { border-bottom: none; margin-bottom: 20px; }
+        .fee-value { font-weight: 600; color: #111; }
+        .status-green { color: #16a34a; font-weight: 600; }
+
+        .btn-book { width: 100%; background: var(--primary-color); color: white; padding: 14px; border: none; border-radius: 10px; font-size: 16px; font-weight: 600; cursor: pointer; margin-bottom: 15px; transition: 0.3s; }
+        .btn-book:hover { background: #1557c0; }
+        .btn-call { width: 100%; background: white; color: #374151; border: 1px solid #d1d5db; padding: 14px; border-radius: 10px; font-size: 16px; font-weight: 600; cursor: pointer; display: flex; justify-content: center; align-items: center; gap: 10px; transition: 0.3s; }
+        .btn-call:hover { background: #f9fafb; }
+
+        .benefit-list { margin-top: 25px; }
+        .benefit-item { display: flex; gap: 10px; margin-bottom: 12px; font-size: 14px; color: #4b5563; }
+        .benefit-item i { color: #16a34a; font-size: 16px; margin-top: 2px; }
+
+        /* CSS cho Modal (Popup) */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background-color: rgba(0,0,0,0.5);
+            z-index: 2000;
+            justify-content: center;
+            align-items: center;
+        }
+        .modal-content {
+            background-color: #fff;
+            padding: 30px;
+            border-radius: 12px;
+            width: 90%;
+            max-width: 450px;
+            position: relative;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+        }
+        .close-btn {
+            position: absolute;
+            top: 15px; right: 20px;
+            font-size: 28px;
+            cursor: pointer;
+            color: #666;
+        }
+        .close-btn:hover { color: #ef4444; }
+
+        .form-group { margin-bottom: 15px; }
+        .form-group label { display: block; margin-bottom: 5px; font-weight: bold; font-size: 14px; color: #374151;}
+        .form-group input, .form-group textarea {
+            width: 100%; padding: 10px; border: 1px solid #d1d5db;
+            border-radius: 6px; font-size: 15px;
+            box-sizing: border-box; /* Tránh tràn viền */
+        }
+        .form-group input:focus, .form-group textarea:focus {
+            outline: none; border-color: #3b82f6; box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2);
+        }
+        .submit-btn {
+            background: #10b981; color: white; border: none; padding: 12px;
+            width: 100%; border-radius: 8px; font-weight: bold; font-size: 16px;
+            cursor: pointer; margin-top: 10px; transition: 0.3s;
+        }
+        .submit-btn:hover { background: #059669; }
+    </style>
+</head>
+<body>
+
+<div th:replace="~{fragments :: header_fragment}"></div>
+
+<div class="page-wrapper">
+
+    <div class="breadcrumb">
+        <a href="/">Trang chủ</a> / <span style="color: #111; font-weight: 500;">Chi tiết phòng <span th:text="${room.id}"></span></span>
+    </div>
+
+    <div class="tags">
+        <span class="badge badge-blue" th:text="${room.category != null ? room.category.name : 'Phòng trọ'}">1 Phòng ngủ</span>
+        <span class="badge badge-green" th:if="${room.status == 'AVAILABLE'}">Tình trạng: Trống</span>
+        <span class="badge" style="background:#f3f4f6; color:#6b7280" th:if="${room.status != 'AVAILABLE'}">Đã thuê</span>
+    </div>
+
+    <h1 class="room-title" th:text="${room.title}">Căn hộ 1 Phòng ngủ Cao cấp - Đầy đủ nội thất</h1>
+
+    <div class="room-address">
+        <i class="fa-solid fa-location-dot"></i>
+        <span th:text="${room.address} + ', Phường ' + ${room.ward} + ', ' + ${room.district} + ', ' + ${room.city}">Tòa nhà A - Quận 1, TP.HCM</span>
+    </div>
+
+    <div class="gallery">
+        <div class="img-main">
+            <img src="https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?ixlib=rb-4.0.3&auto=format&fit=crop&w=1000&q=80" alt="Main Room Image">
+        </div>
+        <div class="img-sub">
+            <img src="https://images.unsplash.com/photo-1502672260266-1c1e52416451?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80" alt="Room View">
+            <img src="https://images.unsplash.com/photo-1484154218962-a197022b5858?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80" alt="Kitchen">
+        </div>
+    </div>
+
+    <div class="content-layout">
+
+        <div class="main-info">
+
+            <div class="info-card">
+                <h2 class="card-title">Thông tin tổng quan</h2>
+                <div class="overview-grid" style="grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 15px;">
+
+                    <div class="overview-item">
+                        <i class="fa-solid fa-expand" style="color: #6b7280;"></i>
+                        <div class="overview-label">Diện tích</div>
+                        <div class="overview-value"><span th:text="${room.area}">45</span>m²</div>
+                    </div>
+
+                    <div class="overview-item">
+                        <i class="fa-solid fa-house" style="color: #6b7280;"></i>
+                        <div class="overview-label">Loại phòng</div>
+                        <div class="overview-value" th:text="${room.category != null ? room.category.name : 'Chưa xếp loại'}">1 Phòng ngủ</div>
+                    </div>
+
+                    <div class="overview-item">
+                        <i class="fa-solid fa-bolt" style="color: #eab308;"></i>
+                        <div class="overview-label">Điện</div>
+                        <div class="overview-value" th:text="${room.electricityFee != null ? room.electricityFee : 'Giá nhà nước'}">3,500đ/kwh</div>
+                    </div>
+
+                    <div class="overview-item">
+                        <i class="fa-solid fa-droplet" style="color: #3b82f6;"></i>
+                        <div class="overview-label">Nước</div>
+                        <div class="overview-value" th:text="${room.waterFee != null ? room.waterFee : 'Giá nhà nước'}">20,000đ/m3</div>
+                    </div>
+
+                    <div class="overview-item">
+                        <i class="fa-solid fa-motorcycle" style="color: #8b5cf6;"></i>
+                        <div class="overview-label">Phí giữ xe</div>
+                        <div class="overview-value" th:text="${room.parkingFee != null ? room.parkingFee : 'Miễn phí'}">100,000đ/chiếc</div>
+                    </div>
+
+                    <div class="overview-item">
+                        <i class="fa-solid fa-shield-halved" style="color: #10b981;"></i>
+                        <div class="overview-label">Phí dịch vụ (Rác, bảo vệ)</div>
+                        <div class="overview-value" th:text="${room.serviceFee != null ? room.serviceFee : 'Không thu phí'}">150,000đ/tháng</div>
+                    </div>
+
+                </div>
+            </div>
+
+            <div class="info-card">
+                <h2 class="card-title">Mô tả chi tiết</h2>
+                <div class="description-text">
+                    <p th:if="${room.description != null}" th:text="${room.description}"></p>
+                    <p th:if="${room.description == null}">Căn hộ dịch vụ cao cấp thiết kế theo phong cách hiện đại. Không gian mở, ban công rộng rãi đón nắng gió tự nhiên. Nằm trong khu vực an ninh, yên tĩnh, dân trí cao. Gần siêu thị, chợ, bệnh viện và các trường đại học lớn.</p>
+                </div>
+            </div>
+
+            <div class="info-card">
+                <h2 class="card-title">Tiện ích đi kèm</h2>
+                <div class="amenities-grid">
+                    <div class="amenity-item" th:each="amenity : ${room.amenities}">
+                        <i class="fa-solid fa-circle-check"></i> <span th:text="${amenity.name}">Tên tiện ích</span>
+                    </div>
+
+                    <div th:if="${#lists.isEmpty(room.amenities)}" style="color: #6b7280; font-style: italic; grid-column: span 3;">
+                        Chủ nhà chưa cập nhật danh sách tiện ích.
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <div class="sidebar">
+            <div class="info-card sidebar-card">
+                <div class="price-label">Giá thuê</div>
+                <div style="margin-bottom: 20px;">
+                    <span class="price-value" th:text="${#numbers.formatDecimal(room.price, 0, 'COMMA', 0, 'POINT')} + 'đ'">7,000,000đ</span>
+                    <span class="price-month">/tháng</span>
+                </div>
+
+                <div class="fee-row">
+                    <span style="color: var(--text-gray);">Tiền cọc (1 tháng)</span>
+                    <span class="fee-value" th:text="${#numbers.formatDecimal(room.price, 0, 'COMMA', 0, 'POINT')} + 'đ'">7,000,000đ</span>
+                </div>
+                <div class="fee-row">
+                    <span style="color: var(--text-gray);">Tình trạng</span>
+                    <span th:class="${room.status == 'AVAILABLE' ? 'status-green' : 'fee-value'}"
+                          th:text="${room.status == 'AVAILABLE' ? 'Trống' : 'Đã thuê'}">Trống</span>
+                </div>
+
+                <button type="button" class="btn-dat-lich" onclick="openModal()" style="background: #2563eb; color: white; border: none; padding: 15px; width: 100%; border-radius: 8px; font-weight: bold; font-size: 16px; cursor: pointer; margin-bottom: 15px;">
+                    Đặt lịch xem phòng
+                </button>
+
+                <div class="benefit-list">
+                    <div class="benefit-item"><i class="fa-regular fa-circle-check"></i> Không thu phí dẫn xem phòng</div>
+                    <div class="benefit-item"><i class="fa-regular fa-circle-check"></i> Ký hợp đồng trực tiếp với chủ nhà</div>
+                    <div class="benefit-item"><i class="fa-regular fa-circle-check"></i> Hỗ trợ thủ tục đăng ký tạm trú</div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<div th:replace="~{fragments :: footer_fragment}"></div>
+
+<div id="bookingModal" class="modal-overlay">
+    <div class="modal-content">
+        <span class="close-btn" onclick="closeModal()">&times;</span>
+        <h2 style="margin-bottom: 20px; color: #1e3a8a;">Thông tin đặt lịch</h2>
+
+        <form th:action="@{/dat-lich}" method="POST">
+            <input type="hidden" name="roomId" th:value="${room.id}">
+
+            <div class="form-group">
+                <label>Tên của bạn *</label>
+                <input type="text" name="guestName" required placeholder="Nhập họ và tên...">
+            </div>
+
+            <div class="form-group">
+                <label>Số điện thoại *</label>
+                <input type="tel" name="guestPhone" required placeholder="Nhập số điện thoại...">
+            </div>
+
+            <div class="form-group">
+                <label>Ngày giờ muốn xem *</label>
+                <input type="datetime-local" name="appointmentDate" required>
+            </div>
+
+            <div class="form-group">
+                <label>Ghi chú thêm (Nếu có)</label>
+                <textarea name="notes" rows="3" placeholder="Ví dụ: Tôi chỉ rảnh vào buổi chiều..."></textarea>
+            </div>
+
+            <button type="submit" class="submit-btn">Gửi yêu cầu</button>
+        </form>
+    </div>
+</div>
+
+<script>
+    function openModal() {
+        document.getElementById('bookingModal').style.display = 'flex';
+    }
+    function closeModal() {
+        document.getElementById('bookingModal').style.display = 'none';
+    }
+    // Bấm ra ngoài vùng tối sẽ tự đóng Modal
+    window.onclick = function(event) {
+        let modal = document.getElementById('bookingModal');
+        if (event.target == modal) {
+            modal.style.display = "none";
+        }
+    }
+
+    // Hiển thị thông báo khi đặt thành công (Dựa vào tham số ?success=true trên URL)
+    window.onload = function() {
+        const urlParams = new URLSearchParams(window.location.search);
+        if (urlParams.get('success') === 'true') {
+            alert("Đặt lịch thành công! Quản trị viên sẽ sớm liên hệ với bạn.");
+        }
+    }
+</script>
+
+</body>
+</html>

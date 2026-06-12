@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <title>Tạo Hợp Đồng Mới - Admin</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .admin-wrapper { max-width: 800px; margin: 40px auto; padding: 0 20px; }
+        .form-container { background: white; padding: 40px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); border: 1px solid #eee; }
+        .form-title { font-size: 24px; font-weight: 800; margin-bottom: 30px; color: #111; border-bottom: 2px solid #f1f1f1; padding-bottom: 15px; display: flex; align-items: center; gap: 10px; }
+
+        .form-group { margin-bottom: 20px; }
+        .form-group label { display: block; font-weight: 600; color: #374151; margin-bottom: 8px; font-size: 14px; }
+        .req { color: #ef4444; }
+
+        .form-control { width: 100%; padding: 12px 15px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 15px; outline: none; transition: 0.3s; }
+        .form-control:focus { border-color: var(--primary-color); box-shadow: 0 0 0 3px rgba(26, 107, 240, 0.1); }
+        select.form-control { cursor: pointer; }
+
+        .grid-2-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+
+        .btn-group { display: flex; justify-content: flex-end; gap: 15px; margin-top: 30px; }
+        .btn-cancel { background: white; color: #4b5563; border: 1px solid #d1d5db; padding: 12px 25px; border-radius: 8px; font-weight: 600; cursor: pointer; }
+        .btn-save { background: var(--primary-color); color: white; padding: 12px 30px; border: none; border-radius: 8px; font-weight: 600; cursor: pointer; }
+        .btn-save:hover { background: #1557c0; }
+
+        .warning-box { background: #fffbeb; border: 1px solid #fef3c7; color: #b45309; padding: 15px; border-radius: 8px; font-size: 14px; margin-bottom: 25px; display: flex; gap: 10px; }
+    </style>
+</head>
+<body>
+
+<div th:replace="~{fragments :: header_fragment}"></div>
+
+<div class="admin-wrapper">
+    <div class="form-container">
+        <h2 class="form-title"><i class="fa-solid fa-file-signature" style="color: var(--primary-color);"></i> Tạo Hợp Đồng Cho Thuê</h2>
+
+        <div class="warning-box">
+            <i class="fa-solid fa-circle-info" style="margin-top: 3px;"></i>
+            <div>Sau khi tạo hợp đồng thành công, trạng thái của căn phòng sẽ tự động chuyển sang <strong>Đã cho thuê</strong> và ẩn khỏi danh sách phòng trống.</div>
+        </div>
+
+        <form th:action="@{/admin/hop-dong/them}" th:object="${contract}" method="POST">
+
+            <div class="grid-2-cols">
+                <div class="form-group">
+                    <label>Chọn Khách Thuê <span class="req">(*)</span></label>
+                    <select th:field="*{tenant}" class="form-control" required>
+                        <option value="">-- Chọn khách thuê (Tenant) --</option>
+                        <option th:each="user : ${danhSachKhach}" th:value="${user.id}" th:text="${user.fullName + ' - ' + user.phone}"></option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Chọn Phòng Cần Thuê <span class="req">(*)</span></label>
+                    <select th:field="*{room}" class="form-control" required>
+                        <option value="">-- Chọn phòng đang trống --</option>
+                        <option th:each="p : ${danhSachPhongTrong}" th:value="${p.id}" th:text="${p.title + ' (' + #numbers.formatDecimal(p.price, 0, 'COMMA', 0, 'POINT') + 'đ)'}"></option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="grid-2-cols">
+                <div class="form-group">
+                    <label>Giá chốt thuê (VNĐ/Tháng) <span class="req">(*)</span></label>
+                    <input type="number" th:field="*{rentalPrice}" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label>Tiền cọc (VNĐ) <span class="req">(*)</span></label>
+                    <input type="number" th:field="*{deposit}" class="form-control" required>
+                </div>
+            </div>
+
+            <div class="grid-2-cols">
+                <div class="form-group">
+                    <label>Ngày bắt đầu <span class="req">(*)</span></label>
+                    <input type="date" th:field="*{startDate}" class="form-control" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Ngày kết thúc <span class="req">(*)</span></label>
+                    <input type="date" th:field="*{endDate}" class="form-control" required>
+                </div>
+            </div>
+
+            <div class="btn-group">
+                <button type="button" class="btn-cancel" onclick="window.location.href='/admin/hop-dong'">Hủy bỏ</button>
+                <button type="submit" class="btn-save"><i class="fa-solid fa-check"></i> Lưu Hợp Đồng</button>
+            </div>
+
+        </form>
+    </div>
+</div>
+
+<div th:replace="~{fragments :: footer_fragment}"></div>
+
+</body>
+</html>

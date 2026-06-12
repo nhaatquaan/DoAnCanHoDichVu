@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <title>Thanh toán Hóa Đơn</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .checkout-wrapper { max-width: 800px; margin: 50px auto; display: flex; gap: 30px; }
+        .checkout-col { background: white; padding: 30px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); border: 1px solid #eaeaea; }
+        .bill-details { flex: 1; }
+        .payment-method { width: 350px; text-align: center; }
+
+        .bill-row { display: flex; justify-content: space-between; padding: 12px 0; border-bottom: 1px dashed #e5e7eb; color: #4b5563;}
+        .bill-row:last-child { border-bottom: none; }
+        .total-row { font-size: 20px; font-weight: 800; color: #ef4444; margin-top: 15px; border-top: 2px solid #eee; padding-top: 15px; }
+
+        .qr-box { background: #f8f9fa; padding: 20px; border-radius: 10px; margin-bottom: 20px; border: 1px solid #ddd; }
+        .bank-info { font-size: 14px; line-height: 1.8; color: #333; text-align: left; background: #eef2ff; padding: 15px; border-radius: 8px; margin-bottom: 20px;}
+
+        .btn-confirm { display: block; width: 100%; background: #16a34a; color: white; border: none; padding: 14px; border-radius: 8px; font-weight: 700; font-size: 16px; cursor: pointer; transition: 0.2s; }
+        .btn-confirm:hover { background: #15803d; }
+    </style>
+</head>
+<body>
+
+<div th:replace="~{fragments :: header_fragment}"></div>
+
+<div class="checkout-wrapper">
+    <div class="checkout-col bill-details">
+        <h2 style="margin-bottom: 25px; color: #111;"><i class="fa-solid fa-file-invoice-dollar"></i> Chi tiết hóa đơn</h2>
+
+        <div style="margin-bottom: 20px;">
+            <p><strong>Khách thuê:</strong> <span th:text="${khachHang.fullName}"></span></p>
+            <p><strong>Căn hộ:</strong> <span th:text="${hoaDon.contract.room.title}"></span></p>
+            <p><strong>Kỳ thanh toán:</strong> Tháng <span th:text="${#temporals.format(hoaDon.invoiceDate, 'MM/yyyy')}"></span></p>
+        </div>
+
+        <div class="bill-row">
+            <span>Tiền thuê phòng:</span>
+            <span th:text="${#numbers.formatDecimal(hoaDon.roomCost, 0, 'COMMA', 0, 'POINT')} + 'đ'"></span>
+        </div>
+        <div class="bill-row">
+            <span>Tiền điện:</span>
+            <span th:text="${#numbers.formatDecimal(hoaDon.electricityCost, 0, 'COMMA', 0, 'POINT')} + 'đ'"></span>
+        </div>
+        <div class="bill-row">
+            <span>Tiền nước:</span>
+            <span th:text="${#numbers.formatDecimal(hoaDon.waterCost, 0, 'COMMA', 0, 'POINT')} + 'đ'"></span>
+        </div>
+        <div class="bill-row">
+            <span>Phí dịch vụ khác:</span>
+            <span th:text="${#numbers.formatDecimal(hoaDon.otherServiceCost, 0, 'COMMA', 0, 'POINT')} + 'đ'"></span>
+        </div>
+
+        <div class="bill-row total-row">
+            <span>TỔNG CỘNG:</span>
+            <span th:text="${#numbers.formatDecimal(hoaDon.totalAmount, 0, 'COMMA', 0, 'POINT')} + 'đ'"></span>
+        </div>
+    </div>
+
+    <div class="checkout-col payment-method">
+        <h3 style="margin-bottom: 15px;">Thanh toán chuyển khoản</h3>
+
+        <div class="qr-box">
+            <img src="https://img.vietqr.io/image/mbbank-0987654321-compact2.jpg?amount=0&addInfo=ThanhToanHoaDon" alt="QR Code" style="width: 100%; border-radius: 8px;">
+        </div>
+
+        <div class="bank-info">
+            <div><strong>Ngân hàng:</strong> MB Bank</div>
+            <div><strong>Chủ TK:</strong> DANG NGOC THUONG</div>
+            <div><strong>Số TK:</strong> 0987654321</div>
+            <div><strong>Nội dung:</strong> HD<span th:text="${hoaDon.id}"></span> phong <span th:text="${hoaDon.contract.room.title}"></span></div>
+        </div>
+
+        <form th:action="@{/khach/xu-ly-thanh-toan/{id}(id=${hoaDon.id})}" method="POST">
+            <button type="submit" class="btn-confirm"><i class="fa-solid fa-check-circle"></i> Tôi đã chuyển khoản xong</button>
+        </form>
+        <a th:href="@{/khach/tong-quan}" style="display: block; margin-top: 15px; color: #6b7280; font-size: 14px; text-decoration: underline;">Quay lại</a>
+    </div>
+</div>
+
+<div th:replace="~{fragments :: footer_fragment}"></div>
+
+</body>
+</html>

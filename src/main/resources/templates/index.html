@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <title>RentManager - Tìm phòng trọ ưng ý</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* Sticky Header Wrapper */
+        .sticky-header-wrapper {
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            background-color: #ffffff;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        /* Header Hero - Đã giảm chiều cao để gọn gàng hơn */
+        .hero {
+            background: linear-gradient(rgba(0,0,0,0.5), rgba(0,0,0,0.5)),
+            url('https://images.unsplash.com/photo-1512917774080-9991f1c4c750?auto=format&fit=crop&w=1920&q=80') center/cover;
+            height: 350px; /* Thay đổi từ 500px xuống 350px */
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            text-align: center;
+        }
+        .hero h1 { font-size: 42px; margin-bottom: 15px; font-weight: 800; } /* Giảm nhẹ font-size cho cân đối */
+        .hero h1 span { color: #3b82f6; }
+
+        /* Thanh tìm kiếm trên trang chủ */
+        .main-search-container {
+            background: white;
+            padding: 8px; /* Thu gọn padding một chút */
+            border-radius: 50px;
+            display: flex;
+            width: 100%;
+            max-width: 850px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.2);
+        }
+        .main-search-container input {
+            flex: 1;
+            border: none;
+            padding: 12px 20px;
+            font-size: 16px;
+            outline: none;
+            border-radius: 50px 0 0 50px;
+            color: #333;
+        }
+        .btn-main-search {
+            background: #3b82f6;
+            color: white;
+            border: none;
+            padding: 0 30px;
+            border-radius: 40px;
+            font-weight: bold;
+            font-size: 16px;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+        .btn-main-search:hover { background: #2563eb; transform: scale(1.05); }
+
+        /* Phần gợi ý phòng */
+        .featured-rooms { max-width: 1200px; margin: 50px auto; padding: 0 20px; }
+        .section-title { font-size: 28px; margin-bottom: 30px; border-left: 5px solid #3b82f6; padding-left: 15px; }
+
+        .room-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(350px, 1fr)); gap: 30px; }
+        .room-card { background: white; border-radius: 15px; overflow: hidden; box-shadow: 0 5px 15px rgba(0,0,0,0.05); transition: 0.3s; border: 1px solid #eee; display: flex; flex-direction: column;}
+        .room-card:hover { transform: translateY(-10px); box-shadow: 0 15px 30px rgba(0,0,0,0.1); }
+        .room-img { width: 100%; height: 220px; object-fit: cover; }
+        .room-content { padding: 20px; flex-grow: 1; display: flex; flex-direction: column; }
+        .price-tag { color: #ef4444; font-size: 22px; font-weight: 800; margin-bottom: 10px; }
+    </style>
+</head>
+<body>
+
+<!-- Bọc header vào div sticky -->
+<div class="sticky-header-wrapper">
+    <div th:replace="~{fragments :: header_fragment}"></div>
+</div>
+
+<header class="hero">
+    <h1>Tìm không gian sống <span>lý tưởng</span></h1>
+    <p style="font-size: 16px; margin-bottom: 30px;">Hơn 10,000+ phòng trọ và căn hộ dịch vụ đang chờ đón bạn.</p>
+
+    <form th:action="@{/khach/tim-phong}" method="GET" class="main-search-container">
+        <input type="text" name="keyword" placeholder="Nhập khu vực, tên đường hoặc quận huyện bạn muốn ở...">
+        <button type="submit" class="btn-main-search">
+            <i class="fa-solid fa-magnifying-glass"></i> Tìm kiếm
+        </button>
+    </form>
+</header>
+
+<main class="featured-rooms">
+    <h2 class="section-title">Phòng trống nổi bật</h2>
+
+    <div class="room-grid">
+        <!-- Vòng lặp lấy dữ liệu thật từ Backend -->
+        <div class="room-card" th:each="phong : ${danhSachPhongGoiY}">
+            <img src="https://images.unsplash.com/photo-1493809842364-78817add7ffb?auto=format&fit=crop&w=800&q=80" alt="Room" class="room-img">
+
+            <div class="room-content">
+                <div class="price-tag" th:text="${#numbers.formatDecimal(phong.price, 0, 'COMMA', 0, 'POINT')} + ' đ/tháng'"></div>
+                <h3 th:text="${phong.title}" style="margin-bottom: 10px; font-size: 18px; line-height: 1.4;"></h3>
+                <p style="color: #6b7280; font-size: 14px; margin-bottom: 15px; flex-grow: 1;">
+                    <i class="fa-solid fa-location-dot"></i> <span th:text="${phong.address}"></span>
+                </p>
+                <div style="display: flex; justify-content: space-between; align-items: center; border-top: 1px solid #eee; padding-top: 15px;">
+                    <span style="color: #4b5563;"><i class="fa-solid fa-expand"></i> <span th:text="${phong.area}"></span> m²</span>
+                    <a th:href="@{/phong/{id}(id=${phong.id})}" style="color: #3b82f6; font-weight: bold; text-decoration: none;">Xem chi tiết</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- MOCK DATA: Sẽ chỉ hiển thị để test UI khi Backend chưa trả về danhSachPhongGoiY -->
+        <th:block th:if="${#lists.isEmpty(danhSachPhongGoiY)}">
+            <div class="room-card">
+                <img src="https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?auto=format&fit=crop&w=800&q=80" alt="Room 1" class="room-img">
+                <div class="room-content">
+                    <div class="price-tag">3,200,000 đ/tháng</div>
+                    <h3 style="margin-bottom: 10px; font-size: 18px; line-height: 1.4;">Phòng trọ cao cấp, full nội thất, giờ giấc tự do</h3>
+                    <p style="color: #6b7280; font-size: 14px; margin-bottom: 15px; flex-grow: 1;">
+                        <i class="fa-solid fa-location-dot"></i> Đường Nguyễn Văn Bảo, Phường 4, Gò Vấp
+                    </p>
+                    <div style="display: flex; justify-content: space-between; align-items: center; border-top: 1px solid #eee; padding-top: 15px;">
+                        <span style="color: #4b5563;"><i class="fa-solid fa-expand"></i> 25 m²</span>
+                        <a href="#" style="color: #3b82f6; font-weight: bold; text-decoration: none;">Xem chi tiết</a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="room-card">
+                <img src="https://images.unsplash.com/photo-1502672260266-1c1de2d9d150?auto=format&fit=crop&w=800&q=80" alt="Room 2" class="room-img">
+                <div class="room-content">
+                    <div class="price-tag">2,800,000 đ/tháng</div>
+                    <h3 style="margin-bottom: 10px; font-size: 18px; line-height: 1.4;">Phòng ban công thoáng mát, gần trường đại học</h3>
+                    <p style="color: #6b7280; font-size: 14px; margin-bottom: 15px; flex-grow: 1;">
+                        <i class="fa-solid fa-location-dot"></i> Đường Lê Trọng Tấn, Phường Tây Thạnh, Tân Phú
+                    </p>
+                    <div style="display: flex; justify-content: space-between; align-items: center; border-top: 1px solid #eee; padding-top: 15px;">
+                        <span style="color: #4b5563;"><i class="fa-solid fa-expand"></i> 20 m²</span>
+                        <a href="#" style="color: #3b82f6; font-weight: bold; text-decoration: none;">Xem chi tiết</a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="room-card">
+                <img src="https://images.unsplash.com/photo-1536376072261-38c75010e6c9?auto=format&fit=crop&w=800&q=80" alt="Room 3" class="room-img">
+                <div class="room-content">
+                    <div class="price-tag">4,500,000 đ/tháng</div>
+                    <h3 style="margin-bottom: 10px; font-size: 18px; line-height: 1.4;">Căn hộ mini an ninh 24/7, có thang máy</h3>
+                    <p style="color: #6b7280; font-size: 14px; margin-bottom: 15px; flex-grow: 1;">
+                        <i class="fa-solid fa-location-dot"></i> Đường Phạm Văn Đồng, Phường 3, Gò Vấp
+                    </p>
+                    <div style="display: flex; justify-content: space-between; align-items: center; border-top: 1px solid #eee; padding-top: 15px;">
+                        <span style="color: #4b5563;"><i class="fa-solid fa-expand"></i> 35 m²</span>
+                        <a href="#" style="color: #3b82f6; font-weight: bold; text-decoration: none;">Xem chi tiết</a>
+                    </div>
+                </div>
+            </div>
+        </th:block>
+    </div>
+
+    <div style="text-align: center; margin-top: 50px;">
+        <a th:href="@{/khach/tim-phong}" style="background: white; color: #3b82f6; border: 2px solid #3b82f6; padding: 12px 35px; border-radius: 30px; font-weight: bold; text-decoration: none; transition: 0.3s; display: inline-block;">
+            Xem tất cả phòng trống <i class="fa-solid fa-arrow-right"></i>
+        </a>
+    </div>
+</main>
+
+<div th:replace="~{fragments :: footer_fragment}"></div>
+
+</body>
+</html>

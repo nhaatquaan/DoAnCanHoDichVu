@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<header th:fragment="header_fragment" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+    <div class="container nav-container" style="display: flex; justify-content: space-between; align-items: center;">
+        <a href="/" class="logo" style="color: var(--primary-color);">
+            <i class="fa-solid fa-building-user"></i> RentManager
+        </a>
+
+        <ul class="nav-links" sec:authorize="isAnonymous()">
+            <li><a href="/" style="color: var(--primary-color); font-weight: 700;">Trang chủ</a></li>
+            <li><a href="#">Danh sách phòng</a></li>
+            <li><a href="#">Hướng dẫn thuê</a></li>
+        </ul>
+
+        <ul class="nav-links" sec:authorize="hasAuthority('ROLE_ADMIN')" style="gap: 25px;">
+            <li><a th:href="@{/admin/phong}" style="color: #4b5563; font-weight: 600; font-size: 15px;"><i class="fa-solid fa-door-open"></i> QL Phòng</a></li>
+            <li><a th:href="@{/admin/hop-dong}" style="color: #4b5563; font-weight: 600; font-size: 15px;"><i class="fa-solid fa-file-contract"></i> Hợp đồng</a></li>
+            <li><a th:href="@{/admin/hoa-don}" style="color: #4b5563; font-weight: 600; font-size: 15px;"><i class="fa-solid fa-file-invoice-dollar"></i> Hóa đơn</a></li>
+            <li><a th:href="@{/admin/khach-thue}" style="color: #4b5563; font-weight: 600; font-size: 15px;"><i class="fa-solid fa-users"></i> Khách thuê</a></li>
+            <li><a th:href="@{/admin/lich-hen}" style="color: #4b5563; font-weight: 600; font-size: 15px;"><i class="fa-solid fa-users"></i> Lịch Hẹn</a></li>
+        </ul>
+
+        <ul class="nav-links" sec:authorize="hasAuthority('ROLE_TENANT')" style="gap: 25px;">
+            <li><a href="/" style="color: #4b5563; font-weight: 600; font-size: 15px;"><i class="fa-solid fa-house"></i> Trang chủ</a></li>
+            <li><a th:href="@{/khach/tong-quan}" style="color: var(--primary-color); font-weight: 700; font-size: 15px;"><i class="fa-solid fa-house-user"></i> Quản lý phòng của tôi</a></li>
+        </ul>
+
+        <div style="display: flex; align-items: center; gap: 20px;">
+            <a sec:authorize="isAnonymous()" th:href="@{/login}" style="font-weight: 600; color: var(--text-dark);">
+                <i class="fa-solid fa-user"></i> Đăng nhập
+            </a>
+
+            <th:block sec:authorize="isAuthenticated()">
+                <span style="font-weight: 600; color: #111;"><i class="fa-regular fa-circle-user"></i> Chào, <span sec:authentication="name"></span></span>
+
+                <a th:href="@{/logout}" style="font-weight: 600; color: #ef4444; background: #fee2e2; padding: 8px 15px; border-radius: 6px; transition: 0.2s;">
+                    <i class="fa-solid fa-right-from-bracket"></i> Thoát
+                </a>
+            </th:block>
+        </div>
+    </div>
+</header>
+
+
+<footer th:fragment="footer_fragment">
+    <div class="footer-grid">
+        <div class="footer-col">
+            <div class="footer-logo"><i class="fa-solid fa-building-user"></i> RentManager</div>
+            <p style="line-height: 1.6; color: #94a3b8; max-width: 300px;">Hệ thống quản lý và cho thuê căn hộ, phòng trọ hiện đại, tiện nghi. Chúng tôi mang đến không gian sống lý tưởng cho bạn.</p>
+        </div>
+        <div class="footer-col">
+            <h4>Liên hệ</h4>
+            <ul style="color: #94a3b8; line-height: 2;">
+                <li>📍 Địa chỉ: 123 Nguyễn Văn Linh, Quận 7, TP.HCM</li>
+                <li>📞 Hotline: 1900 1234</li>
+                <li>✉️ Email: contact@rentmanager.vn</li>
+            </ul>
+        </div>
+        <div class="footer-col">
+            <h4>Chính sách</h4>
+            <ul>
+                <li><a href="#">Điều khoản dịch vụ</a></li>
+                <li><a href="#">Chính sách bảo mật</a></li>
+                <li><a href="#">Quy định phòng trọ</a></li>
+            </ul>
+        </div>
+    </div>
+    <div class="copyright">
+        © 2026 RentManager. Thiết kế bởi Thưởng.
+    </div>
+</footer>
+
+</body>
+</html>

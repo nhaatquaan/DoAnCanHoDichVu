@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <title>Tạo Hóa Đơn Chi Tiết</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .invoice-wrapper { max-width: 900px; margin: 40px auto; background: white; padding: 30px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); }
+        .calc-table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+        .calc-table th { background: #f8f9fa; padding: 12px; text-align: left; font-size: 14px; color: #4b5563; border-bottom: 2px solid #ddd; }
+        .calc-table td { padding: 15px 10px; border-bottom: 1px solid #eee; vertical-align: middle; }
+
+        .input-sm { width: 80px; padding: 8px; border: 1px solid #ccc; border-radius: 6px; text-align: right; }
+        .input-md { width: 120px; padding: 8px; border: 1px solid #ccc; border-radius: 6px; text-align: right; }
+        .input-readonly { background: #f3f4f6; border: none; font-weight: 700; color: #ef4444; width: 120px; text-align: right; font-size: 16px;}
+
+        .total-section { text-align: right; margin-top: 20px; padding-top: 20px; border-top: 2px solid #111; font-size: 20px; font-weight: 800; }
+        .btn-submit { background: #0284c7; color: white; padding: 12px 25px; border: none; border-radius: 6px; font-weight: bold; cursor: pointer; float: right; margin-top: 20px;}
+    </style>
+</head>
+<body>
+
+<div th:replace="~{fragments :: header_fragment}"></div>
+
+<div class="invoice-wrapper">
+    <h2 style="color: #111; margin-bottom: 5px;"><i class="fa-solid fa-file-pen"></i> Lập Hóa Đơn Chi Tiết</h2>
+    <p style="color: #666; margin-bottom: 25px;">Nhập chỉ số đồng hồ, hệ thống sẽ tự động tính toán thành tiền.</p>
+
+    <form th:action="@{/admin/hoa-don/luu}" method="POST" id="invoiceForm">
+
+        <div style="margin-bottom: 20px;">
+            <label style="font-weight: bold; display: block; margin-bottom: 8px;">Chọn hợp đồng cần xuất hóa đơn:</label>
+            <select name="contract.id" style="padding: 10px; width: 100%; max-width: 400px; border-radius: 6px; border: 1px solid #ccc;" required>
+                <option value="" disabled selected>-- Vui lòng chọn hợp đồng --</option>
+
+                <option th:each="hd : ${danhSachHopDong}"
+                        th:value="${hd.id}"
+                        th:text="'#HĐ' + ${hd.id} + ' - ' + ${hd.tenant.fullName} + ' (' + ${hd.room.title} + ')'">
+                </option>
+            </select>
+        </div>
+
+        <table class="calc-table">
+            <thead>
+            <tr>
+                <th>Loại phí</th>
+                <th>Đơn giá (đ)</th>
+                <th>Chỉ số đầu</th>
+                <th>Chỉ số cuối</th>
+                <th>Số lượng</th>
+                <th style="text-align: right;">Thành tiền (đ)</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr>
+                <td style="font-weight: 600;">Tiền thuê phòng</td>
+                <td><input type="number" class="input-md" id="priceRoom" value="2500000"></td>
+                <td>-</td>
+                <td>-</td>
+                <td>1 Tháng</td>
+                <td style="text-align: right;">
+                    <input type="number" class="input-readonly" name="roomCost" id="totalRoom" value="2500000" readonly>
+                </td>
+            </tr>
+
+            <tr>
+                <td style="font-weight: 600;">Tiền điện sinh hoạt</td>
+                <td><input type="number" class="input-md" id="priceElec" value="3500" oninput="calculate()"></td>
+                <td><input type="number" class="input-sm" id="startElec" value="0" oninput="calculate()"></td>
+                <td><input type="number" class="input-sm" id="endElec" value="0" oninput="calculate()"></td>
+                <td id="qtyElec" style="font-weight: bold; color: #0284c7;">0 kWh</td>
+                <td style="text-align: right;">
+                    <input type="number" class="input-readonly" name="electricityCost" id="totalElec" value="0" readonly>
+                </td>
+            </tr>
+
+            <tr>
+                <td style="font-weight: 600;">Tiền nước sinh hoạt</td>
+                <td><input type="number" class="input-md" id="priceWater" value="80000" oninput="calculate()"></td>
+                <td>-</td>
+                <td>-</td>
+                <td><input type="number" class="input-sm" id="qtyWater" value="1" oninput="calculate()"> Người</td>
+                <td style="text-align: right;">
+                    <input type="number" class="input-readonly" name="waterCost" id="totalWater" value="80000" readonly>
+                </td>
+            </tr>
+
+            <tr>
+                <td style="font-weight: 600;">Phí dịch vụ chung</td>
+                <td><input type="number" class="input-md" id="priceService" value="150000" oninput="calculate()"></td>
+                <td>-</td>
+                <td>-</td>
+                <td><input type="number" class="input-sm" id="qtyService" value="1" oninput="calculate()"> Tháng</td>
+                <td style="text-align: right;">
+                    <input type="number" class="input-readonly" name="otherServiceCost" id="totalService" value="150000" readonly>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+
+        <div class="total-section">
+            Tổng cộng cần thu: <input type="number" class="input-readonly" style="font-size: 24px; width: 150px;" name="totalAmount" id="finalTotal" value="0" readonly>
+        </div>
+
+        <input type="hidden" name="invoiceDate" id="currentDate">
+        <input type="hidden" name="status" value="UNPAID">
+
+        <div style="overflow: hidden;">
+            <button type="submit" class="btn-submit"><i class="fa-solid fa-floppy-disk"></i> Xuất Hóa Đơn</button>
+        </div>
+    </form>
+</div>
+
+<script>
+    // Tự động điền ngày hôm nay vào input ẩn
+    document.getElementById('currentDate').value = new Date().toISOString().split('T')[0];
+
+    function calculate() {
+        // 1. Tính tiền điện
+        let priceElec = document.getElementById('priceElec').value || 0;
+        let startElec = document.getElementById('startElec').value || 0;
+        let endElec = document.getElementById('endElec').value || 0;
+
+        let qtyElec = endElec - startElec;
+        if (qtyElec < 0) qtyElec = 0; // Tránh nhập số âm
+
+        document.getElementById('qtyElec').innerText = qtyElec + " kWh";
+        let totalElec = qtyElec * priceElec;
+        document.getElementById('totalElec').value = totalElec;
+
+        // 2. Tính tiền nước
+        let priceWater = document.getElementById('priceWater').value || 0;
+        let qtyWater = document.getElementById('qtyWater').value || 0;
+        let totalWater = priceWater * qtyWater;
+        document.getElementById('totalWater').value = totalWater;
+
+        // 3. Tính phí dịch vụ
+        let priceService = document.getElementById('priceService').value || 0;
+        let qtyService = document.getElementById('qtyService').value || 0;
+        let totalService = priceService * qtyService;
+        document.getElementById('totalService').value = totalService;
+
+        // 4. Cộng tổng
+        let totalRoom = parseInt(document.getElementById('totalRoom').value) || 0;
+
+        let finalTotal = totalRoom + totalElec + totalWater + totalService;
+        document.getElementById('finalTotal').value = finalTotal;
+    }
+
+    // Gọi hàm tính toán 1 lần ngay khi trang vừa tải xong
+    window.onload = calculate;
+</script>
+
+<div th:replace="~{fragments :: footer_fragment}"></div>
+
+</body>
+</html>

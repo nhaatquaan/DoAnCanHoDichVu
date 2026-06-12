@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <title>Tìm Kiếm Phòng Trọ</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* Hero Section */
+        .hero-search { background: linear-gradient(rgba(0,0,0,0.6), rgba(0,0,0,0.6)), url('https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?auto=format&fit=crop&w=1920&q=80') center/cover; height: 400px; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; color: white; padding: 20px; }
+        .hero-search h1 { font-size: 40px; margin-bottom: 10px; font-weight: 800; }
+        .hero-search h1 span { color: #3b82f6; }
+        .hero-search p { font-size: 16px; margin-bottom: 30px; opacity: 0.9; }
+
+        /* Search Bar */
+        .search-bar-wrapper { background: white; padding: 8px; border-radius: 50px; display: flex; align-items: center; width: 100%; max-width: 800px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); }
+        .search-input { background: transparent; border: none; color: #333; padding: 15px 20px; width: 50%; outline: none; font-size: 16px; }
+        .search-input::placeholder { color: #9ca3af; }
+        .filter-btn { background: transparent; color: #4b5563; border: none; border-left: 1px solid #e5e7eb; padding: 15px 20px; cursor: pointer; display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 500;}
+        .filter-btn:hover { color: #3b82f6; }
+        .submit-btn { background: #3b82f6; color: white; border: none; padding: 15px 30px; border-radius: 40px; font-weight: bold; cursor: pointer; font-size: 16px; flex-grow: 1; transition: 0.2s; }
+        .submit-btn:hover { background: #2563eb; }
+
+        /* Modal Bộ Lọc (Sáng màu - Khớp tông hệ thống) */
+        .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1000; display: none; justify-content: center; align-items: center; backdrop-filter: blur(3px); }
+        .filter-modal { background: #ffffff; color: #1f2937; width: 100%; max-width: 650px; border-radius: 16px; padding: 30px; max-height: 90vh; overflow-y: auto; position: relative; box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1); }
+        .close-modal { position: absolute; top: 20px; right: 20px; background: #f3f4f6; color: #6b7280; width: 36px; height: 36px; border-radius: 50%; border: none; font-size: 16px; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: 0.2s;}
+        .close-modal:hover { background: #e5e7eb; color: #111; }
+
+        .filter-section { margin-bottom: 25px; }
+        .filter-section h3 { font-size: 16px; margin-bottom: 12px; color: #374151; font-weight: 600;}
+
+        /* Select Location */
+        .location-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 15px; }
+        .location-select { padding: 10px 15px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 14px; color: #4b5563; outline: none; background: white; cursor: pointer; }
+        .location-select:focus { border-color: #3b82f6; box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1); }
+
+        /* Nút tùy chọn */
+        .option-grid { display: flex; flex-wrap: wrap; gap: 10px; }
+        .opt-btn { background: white; color: #4b5563; border: 1px solid #d1d5db; padding: 8px 16px; border-radius: 8px; cursor: pointer; font-size: 14px; transition: 0.2s; display: flex; align-items: center; gap: 6px;}
+        .opt-btn:hover { border-color: #9ca3af; }
+
+        /* Trạng thái Active (Màu xanh dương chủ đạo) */
+        .opt-btn.active { border-color: #3b82f6; background: #eff6ff; color: #1d4ed8; font-weight: 500; }
+
+        .apply-filter-btn { background: #3b82f6; color: white; width: 100%; padding: 14px; border: none; border-radius: 8px; font-size: 16px; font-weight: bold; cursor: pointer; margin-top: 15px; transition: 0.2s;}
+        .apply-filter-btn:hover { background: #2563eb; }
+
+        /* Grid Kết quả */
+        .room-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 20px; max-width: 1200px; margin: 40px auto; padding: 0 20px; }
+        .room-card { background: white; border-radius: 12px; overflow: hidden; border: 1px solid #f3f4f6; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05); transition: 0.3s; }
+        .room-card:hover { transform: translateY(-5px); box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1); }
+        .room-img { width: 100%; height: 200px; object-fit: cover; }
+        .room-info { padding: 20px; }
+        .room-price { color: #ef4444; font-weight: bold; font-size: 20px; }
+    </style>
+</head>
+<body>
+
+<div th:replace="~{fragments :: header_fragment}"></div>
+
+<form th:action="@{/khach/tim-phong}" method="GET" id="searchForm">
+
+    <div class="hero-search">
+        <h1>Tìm không gian sống <span>lý tưởng</span> của bạn</h1>
+        <p>Hệ thống căn hộ dịch vụ và phòng trọ tiện nghi, an ninh, giá cả minh bạch.</p>
+
+        <div class="search-bar-wrapper">
+            <i class="fa-solid fa-location-dot" style="padding-left: 20px; color: #3b82f6;"></i>
+            <input type="text" name="keyword" class="search-input" placeholder="Nhập tên đường, khu vực..." th:value="${keyword}">
+
+            <button type="button" class="filter-btn" onclick="openModal()">
+                <i class="fa-solid fa-sliders"></i> Bộ lọc <i class="fa-solid fa-chevron-down" style="font-size: 12px;"></i>
+            </button>
+
+            <button type="submit" class="submit-btn"><i class="fa-solid fa-magnifying-glass"></i> Tìm kiếm</button>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="filterModal">
+        <div class="filter-modal">
+            <button type="button" class="close-modal" onclick="closeModal()"><i class="fa-solid fa-xmark"></i></button>
+            <h2 style="font-size: 24px; margin-bottom: 25px; color: #111; font-weight: 700;">Bộ lọc nâng cao</h2>
+
+            <input type="hidden" name="categoryId" id="categoryInput" th:value="${categoryId}">
+            <input type="hidden" name="minPrice" id="minPriceInput" th:value="${minPrice}">
+            <input type="hidden" name="maxPrice" id="maxPriceInput" th:value="${maxPrice}">
+            <input type="hidden" name="minArea" id="minAreaInput" th:value="${minArea}">
+            <input type="hidden" name="maxArea" id="maxAreaInput" th:value="${maxArea}">
+            <input type="hidden" name="amenities" id="amenitiesInput">
+
+            <div class="filter-section">
+                <h3>Danh mục cho thuê</h3>
+                <div class="option-grid">
+                    <button type="button" class="opt-btn cat-btn active" onclick="setCategory(this, null)"><i class="fa-solid fa-border-all"></i> Tất cả</button>
+                    <button th:each="cat : ${danhSachLoaiPhong}" type="button" class="opt-btn cat-btn"
+                            th:onclick="'setCategory(this, ' + ${cat.id} + ')'"
+                            th:text="${cat.name}"></button>
+                    <button type="button" class="opt-btn cat-btn" onclick="setCategory(this, 1)"><i class="fa-solid fa-house-user"></i> Phòng trọ</button>
+                    <button type="button" class="opt-btn cat-btn" onclick="setCategory(this, 2)"><i class="fa-solid fa-building"></i> Chung cư</button>
+                </div>
+            </div>
+
+            <div class="filter-section">
+                <h3>Khu vực</h3>
+                <div class="location-grid">
+                    <select class="location-select" name="city">
+                        <option value="">Tỉnh thành</option>
+                        <option value="HCM" selected>Hồ Chí Minh</option>
+                    </select>
+                    <select class="location-select" name="district">
+                        <option value="">Quận huyện</option>
+                        <option value="Q1">Quận 1</option>
+                        <option value="Q3">Quận 3</option>
+                        <option value="TanBinh">Tân Bình</option>
+                    </select>
+                    <select class="location-select" name="ward">
+                        <option value="">Phường xã</option>
+                        <option value="">Tất cả</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="filter-section">
+                <h3>Khoảng giá</h3>
+                <div class="option-grid">
+                    <button type="button" class="opt-btn price-btn active" onclick="setPrice(this, null, null)">Tất cả</button>
+                    <button type="button" class="opt-btn price-btn" onclick="setPrice(this, 0, 2000000)">Dưới 2 triệu</button>
+                    <button type="button" class="opt-btn price-btn" onclick="setPrice(this, 2000000, 3000000)">2 - 3 triệu</button>
+                    <button type="button" class="opt-btn price-btn" onclick="setPrice(this, 3000000, 5000000)">3 - 5 triệu</button>
+                    <button type="button" class="opt-btn price-btn" onclick="setPrice(this, 5000000, 7000000)">5 - 7 triệu</button>
+                    <button type="button" class="opt-btn price-btn" onclick="setPrice(this, 7000000, 99999999)">Trên 7 triệu</button>
+                </div>
+            </div>
+
+            <div class="filter-section">
+                <h3>Khoảng diện tích</h3>
+                <div class="option-grid">
+                    <button type="button" class="opt-btn area-btn active" onclick="setArea(this, null, null)">Tất cả</button>
+                    <button type="button" class="opt-btn area-btn" onclick="setArea(this, 0, 20)">Dưới 20m²</button>
+                    <button type="button" class="opt-btn area-btn" onclick="setArea(this, 20, 30)">20m² - 30m²</button>
+                    <button type="button" class="opt-btn area-btn" onclick="setArea(this, 30, 50)">30m² - 50m²</button>
+                    <button type="button" class="opt-btn area-btn" onclick="setArea(this, 50, 999)">Trên 50m²</button>
+                </div>
+            </div>
+
+            <div class="filter-section">
+                <h3>Đặc điểm nổi bật</h3>
+                <div class="option-grid">
+                    <button type="button" class="opt-btn amenity-btn" data-amenity="noi_that" onclick="toggleAmenity(this)">Đầy đủ nội thất</button>
+                    <button type="button" class="opt-btn amenity-btn" data-amenity="gac_xep" onclick="toggleAmenity(this)">Có gác</button>
+                    <button type="button" class="opt-btn amenity-btn" data-amenity="may_lanh" onclick="toggleAmenity(this)">Có máy lạnh</button>
+                    <button type="button" class="opt-btn amenity-btn" data-amenity="may_giat" onclick="toggleAmenity(this)">Có máy giặt</button>
+                    <button type="button" class="opt-btn amenity-btn" data-amenity="gio_giac" onclick="toggleAmenity(this)">Giờ giấc tự do</button>
+                    <button type="button" class="opt-btn amenity-btn" data-amenity="bao_ve" onclick="toggleAmenity(this)">Bảo vệ 24/24</button>
+                </div>
+            </div>
+
+            <button type="submit" class="apply-filter-btn">Áp dụng bộ lọc</button>
+        </div>
+    </div>
+</form>
+
+<div style="max-width: 1200px; margin: 30px auto; padding: 0 20px;">
+    <h2 style="font-size: 20px;">Tìm thấy <span th:text="${danhSachPhong != null ? #lists.size(danhSachPhong) : 0}" style="color: #3b82f6;"></span> kết quả phù hợp</h2>
+</div>
+
+<div class="room-grid">
+    <div class="room-card" th:each="phong : ${danhSachPhong}">
+        <img src="https://images.unsplash.com/photo-1502672260266-1c1de242407d?auto=format&fit=crop&w=800&q=80" alt="Room" class="room-img">
+        <div class="room-info">
+            <div class="room-price" th:text="${#numbers.formatDecimal(phong.price, 0, 'COMMA', 0, 'POINT')} + ' đ/tháng'"></div>
+            <h3 th:text="${phong.title}" style="margin: 10px 0; font-size: 16px; color: #111;"></h3>
+            <p style="color: #6b7280; font-size: 14px; margin-bottom: 12px;"><i class="fa-solid fa-location-dot"></i> <span th:text="${phong.address}"></span></p>
+            <div style="display: flex; gap: 15px; font-size: 13px; color: #4b5563; background: #f3f4f6; padding: 8px; border-radius: 6px;">
+                <span><i class="fa-solid fa-expand"></i> <span th:text="${phong.area}"></span> m²</span>
+                <span><i class="fa-solid fa-layer-group"></i> <span th:text="${phong.category.name}"></span></span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const modal = document.getElementById('filterModal');
+
+    function openModal() { modal.style.display = 'flex'; }
+    function closeModal() { modal.style.display = 'none'; }
+    window.onclick = function(event) { if (event.target == modal) closeModal(); }
+
+    // Danh mục (Chỉ chọn 1)
+    function setCategory(btn, val) {
+        document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById('categoryInput').value = val !== null ? val : '';
+    }
+
+    // Giá (Chỉ chọn 1)
+    function setPrice(btn, min, max) {
+        document.querySelectorAll('.price-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById('minPriceInput').value = min !== null ? min : '';
+        document.getElementById('maxPriceInput').value = max !== null ? max : '';
+    }
+
+    // Diện tích (Chỉ chọn 1)
+    function setArea(btn, min, max) {
+        document.querySelectorAll('.area-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById('minAreaInput').value = min !== null ? min : '';
+        document.getElementById('maxAreaInput').value = max !== null ? max : '';
+    }
+
+    // Đặc điểm (Cho phép chọn nhiều - Mảng các giá trị)
+    let selectedAmenities = [];
+    function toggleAmenity(btn) {
+        const val = btn.getAttribute('data-amenity');
+        if(btn.classList.contains('active')) {
+            btn.classList.remove('active');
+            selectedAmenities = selectedAmenities.filter(item => item !== val);
+        } else {
+            btn.classList.add('active');
+            selectedAmenities.push(val);
+        }
+        // Gộp mảng thành chuỗi cách nhau bởi dấu phẩy, ném vào input ẩn
+        document.getElementById('amenitiesInput').value = selectedAmenities.join(',');
+    }
+</script>
+
+<div th:replace="~{fragments :: footer_fragment}"></div>
+
+</body>
+</html>

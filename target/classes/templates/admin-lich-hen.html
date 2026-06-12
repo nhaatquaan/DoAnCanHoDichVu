@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <title>Admin - Quản lý lịch hẹn xem phòng</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f4f6f9; margin: 0; padding: 20px; }
+        .admin-container { max-width: 1200px; margin: 0 auto; background: white; padding: 30px; border-radius: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.05); }
+        h1 { color: #1e3a8a; margin-bottom: 25px; font-size: 24px; border-bottom: 2px solid #e5e7eb; padding-bottom: 10px; }
+
+        /* CSS cho Bảng */
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; text-align: left; }
+        th, td { padding: 12px 15px; border-bottom: 1px solid #e5e7eb; font-size: 15px; }
+        th { background-color: #f8fafc; color: #475569; font-weight: 600; }
+        tr:hover { background-color: #f8fafc; }
+
+        /* Badge Trạng thái */
+        .badge { padding: 5px 10px; border-radius: 20px; font-size: 12px; font-weight: bold; display: inline-block; }
+        .badge-pending { background-color: #fef3c7; color: #d97706; }    /* Vàng */
+        .badge-confirmed { background-color: #d1fae5; color: #059669; }  /* Xanh lá */
+        .badge-cancelled { background-color: #fee2e2; color: #dc2626; }  /* Đỏ */
+
+        /* Nút hành động */
+        .btn-action { padding: 6px 12px; border: none; border-radius: 4px; font-weight: bold; cursor: pointer; font-size: 13px; transition: 0.2s; margin-right: 5px; }
+        .btn-confirm { background-color: #10b981; color: white; }
+        .btn-confirm:hover { background-color: #059669; }
+        .btn-cancel { background-color: #ef4444; color: white; }
+        .btn-cancel:hover { background-color: #dc2626; }
+
+        .action-form { display: inline-block; }
+    </style>
+</head>
+<body>
+
+<div class="admin-container">
+    <h1><i class="fa-solid fa-calendar-check"></i> Danh sách yêu cầu đặt lịch xem phòng</h1>
+
+    <table>
+        <thead>
+        <tr>
+            <th>STT</th>
+            <th>Thông tin khách hàng</th>
+            <th>Phòng đăng ký</th>
+            <th>Ngày giờ hẹn xem</th>
+            <th>Ghi chú của khách</th>
+            <th>Trạng thái</th>
+            <th>Thao tác</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="lichHen, iterStat : ${danhSachLichHen}">
+            <td th:text="${iterStat.count}">1</td>
+            <td>
+                <strong th:text="${lichHen.guestName}"></strong><br>
+                <span style="color: #4b5563; font-size: 13px;">
+                        <i class="fa-solid fa-phone"></i> <span th:text="${lichHen.guestPhone}"></span>
+                    </span>
+            </td>
+            <td>
+                <a th:href="@{/phong/{id}(id=${lichHen.room.id})}" th:text="${lichHen.room.title}" target="_blank" style="color: #2563eb; text-decoration: none; font-weight: 500;"></a>
+            </td>
+            <td th:text="${#temporals.format(lichHen.appointmentDate, 'dd/MM/yyyy HH:mm')}">12/06/2026 15:30</td>
+            <td th:text="${lichHen.notes != null && lichHen.notes != '' ? lichHen.notes : '---'}" style="color: #6b7280; font-style: italic;"></td>
+            <td>
+                <span th:if="${lichHen.status == 'PENDING'}" class="badge badge-pending">Chờ duyệt</span>
+                <span th:if="${lichHen.status == 'CONFIRMED'}" class="badge badge-confirmed">Đã xác nhận</span>
+                <span th:if="${lichHen.status == 'CANCELLED'}" class="badge badge-cancelled">Đã hủy</span>
+            </td>
+            <td>
+                <div th:if="${lichHen.status == 'PENDING'}">
+                    <form th:action="@{/admin/lich-hen/{id}/cap-nhat(id=${lichHen.id})}" method="POST" class="action-form">
+                        <input type="hidden" name="status" value="CONFIRMED">
+                        <button type="submit" class="btn-action btn-confirm" onclick="return confirm('Xác nhận lịch hẹn này?')">Xác nhận</button>
+                    </form>
+
+                    <form th:action="@{/admin/lich-hen/{id}/cap-nhat(id=${lichHen.id})}" method="POST" class="action-form">
+                        <input type="hidden" name="status" value="CANCELLED">
+                        <button type="submit" class="btn-action btn-cancel" onclick="return confirm('Bạn có chắc muốn hủy lịch hẹn này?')">Hủy</button>
+                    </form>
+                </div>
+                <span th:text="${lichHen.status == 'CONFIRMED' ? 'Đã duyệt' : (lichHen.status == 'CANCELLED' ? 'Đã hủy' : '')}" th:if="${lichHen.status != 'PENDING'}" style="color: #9ca3af; font-size: 13px;"></span>
+            </td>
+        </tr>
+
+        <tr th:if="${#lists.isEmpty(danhSachLichHen)}">
+            <td colspan="7" style="text-align: center; color: #9ca3af; padding: 30px;">Chưa có yêu cầu đặt lịch nào.</td>
+        </tr>
+        </tbody>
+    </table>
+</div>
+
+</body>
+</html>

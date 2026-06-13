@@ -6,4 +6,6 @@ import org.springframework.stereotype.Repository;
 
 @Repository
 public interface RoleRepository extends JpaRepository<Role, Integer> {
+    // Hàm lấy quyền (Role) để gán cho user mới
+    Role findByName(String name);
 }

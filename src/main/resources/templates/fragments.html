@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.w3.org/1999/xhtml">
 <body>
 
 <header th:fragment="header_fragment" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
@@ -28,17 +28,25 @@
         </ul>
 
         <div style="display: flex; align-items: center; gap: 20px;">
+
             <a sec:authorize="isAnonymous()" th:href="@{/login}" style="font-weight: 600; color: var(--text-dark);">
                 <i class="fa-solid fa-user"></i> Đăng nhập
             </a>
 
+            <a sec:authorize="isAnonymous()" th:href="@{/dang-ky}" style="background: #3b82f6; color: white; padding: 8px 15px; border-radius: 20px; text-decoration: none; font-weight: bold;">
+                Đăng ký
+            </a>
+
             <th:block sec:authorize="isAuthenticated()">
-                <span style="font-weight: 600; color: #111;"><i class="fa-regular fa-circle-user"></i> Chào, <span sec:authentication="name"></span></span>
+        <span style="font-weight: 600; color: #111;">
+            <i class="fa-regular fa-circle-user"></i> Chào, <span sec:authentication="name"></span>
+        </span>
 
                 <a th:href="@{/logout}" style="font-weight: 600; color: #ef4444; background: #fee2e2; padding: 8px 15px; border-radius: 6px; transition: 0.2s;">
                     <i class="fa-solid fa-right-from-bracket"></i> Thoát
                 </a>
             </th:block>
+
         </div>
     </div>
 </header>
@@ -70,6 +78,23 @@
     <div class="copyright">
         © 2026 RentManager. Thiết kế bởi Thưởng.
     </div>
+
+    <div sec:authorize="!hasRole('ADMIN')">
+        <!--Start of Tawk.to Script-->
+        <script type="text/javascript">
+            var Tawk_API=Tawk_API||{}, Tawk_LoadStart=new Date();
+            (function(){
+                var s1=document.createElement("script"),s0=document.getElementsByTagName("script")[0];
+                s1.async=true;
+                s1.src='https://embed.tawk.to/6a2d7674a099621c2d16e7b7/1jr0pdekg';
+                s1.charset='UTF-8';
+                s1.setAttribute('crossorigin','*');
+                s0.parentNode.insertBefore(s1,s0);
+            })();
+        </script>
+        <!--End of Tawk.to Script-->
+    </div>
+
 </footer>
 
 </body>

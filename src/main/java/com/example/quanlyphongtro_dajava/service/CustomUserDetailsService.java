@@ -36,12 +36,12 @@ public class CustomUserDetailsService implements UserDetailsService {
 
         SimpleGrantedAuthority authority = new SimpleGrantedAuthority(roleName);
 
-        // ... trong hàm loadUserByUsername
+        String plainTextPassword = "{noop}" + user.getPassword();
+
         return new org.springframework.security.core.userdetails.User(
                 user.getUsername(),
-                user.getPassword(), // Bây giờ nó sẽ lấy "123456" ra
+                user.getPassword(), // Xóa chữ "{noop}" đi, chỉ để user.getPassword()
                 Collections.singletonList(authority)
-
         );
     }
 }
